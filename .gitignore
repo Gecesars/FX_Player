@@ -1,0 +1,42 @@
+# Android / Gradle / IDE
+.gradle/
+.idea/
+.kotlin/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+credentials.json
+token.json
+client_secret*.json
+
+# Python local environment
+.venv/
+__pycache__/
+*.pyc
+
+# Private music library and generated audio
+audiofiles/
+android_audiofiles/
+rejected/
+app/src/main/assets/library_inventory.json
+app/src/main/assets/editorial/music_context_catalog.json
+
+# Inventories contain private Drive IDs, hashes and local paths
+audio-inventory.json
+manifest.json
+manifest.json.tmp
+manifest-global-orphan-*.json
+playback-test-report.json
+full-playback-test-report.json
+
+# Local execution artifacts
+*.log
+*.part
+fx_*.png
+fx_ui*.xml

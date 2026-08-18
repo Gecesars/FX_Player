@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">FX Música</string>
+    <string name="shortcut_search_short">Buscar música</string>
+    <string name="shortcut_search_long">Abrir a busca na biblioteca offline</string>
+</resources>
