@@ -1,7 +1,9 @@
 package com.example.fxmusicplayer.playback
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -17,6 +19,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,17 +40,25 @@ data class PlaybackUiState(
     val error: String? = null,
 )
 
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 class PlaybackConnection(context: Context) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow(PlaybackUiState())
     val state: StateFlow<PlaybackUiState> = _state.asStateFlow()
+    private val _positionMs = MutableStateFlow(0L)
+    val positionMs: StateFlow<Long> = _positionMs.asStateFlow()
     private val audioEffectStore = AudioEffectSettingsStore(appContext)
     private val _audioEffects = MutableStateFlow(
         AudioEffectsUiState(settings = audioEffectStore.load()),
     )
     val audioEffects: StateFlow<AudioEffectsUiState> = _audioEffects.asStateFlow()
+    private val _spectrum = MutableStateFlow(SpectrumFrame())
+    val spectrum: StateFlow<SpectrumFrame> = _spectrum.asStateFlow()
     private var audioEffectUpdateJob: Job? = null
+    private var queuePreparationJob: Job? = null
+    private var spectrumCapture: RealtimeSpectrumCapture? = null
+    private var spectrumRequested = false
 
     private val controllerFuture = MediaController.Builder(
         appContext,
@@ -63,6 +74,7 @@ class PlaybackConnection(context: Context) {
         @UnstableApi
         override fun onAudioSessionIdChanged(audioSessionId: Int) {
             sendAudioEffectSettings()
+            if (spectrumRequested) startSpectrumCapture(audioSessionId)
         }
     }
 
@@ -75,6 +87,7 @@ class PlaybackConnection(context: Context) {
                         mediaController.addListener(listener)
                         updateState(mediaController)
                         sendAudioEffectSettings()
+                        if (spectrumRequested) startSpectrumCapture(mediaController.audioSessionId)
                     }
                     .onFailure { error ->
                         _state.value = _state.value.copy(
@@ -87,18 +100,29 @@ class PlaybackConnection(context: Context) {
         )
         scope.launch {
             while (isActive) {
-                controller?.let(::updateState)
+                controller?.let { player ->
+                    _positionMs.value = player.currentPosition.coerceAtLeast(0L)
+                }
                 delay(POSITION_REFRESH_MS)
             }
         }
     }
 
     fun playQueue(tracks: List<AudioTrack>, selected: AudioTrack) {
-        val mediaController = controller ?: return
-        val index = tracks.indexOfFirst { it.id == selected.id }.takeIf { it >= 0 } ?: 0
-        mediaController.setMediaItems(tracks.map(AudioTrack::asMediaItem), index, 0L)
-        mediaController.prepare()
-        mediaController.play()
+        if (controller == null || tracks.isEmpty()) return
+        queuePreparationJob?.cancel()
+        queuePreparationJob = scope.launch {
+            val (items, index) = withContext(Dispatchers.Default) {
+                val selectedIndex = tracks.indexOfFirst { it.id == selected.id }
+                    .takeIf { it >= 0 } ?: 0
+                tracks.map(AudioTrack::asMediaItem) to selectedIndex
+            }
+            controller?.run {
+                setMediaItems(items, index, 0L)
+                prepare()
+                play()
+            }
+        }
     }
 
     fun playPause() {
@@ -146,16 +170,39 @@ class PlaybackConnection(context: Context) {
 
     fun setAudioEffects(settings: AudioEffectSettings) {
         val normalized = settings.normalized()
-        audioEffectStore.save(normalized)
         _audioEffects.value = _audioEffects.value.copy(settings = normalized)
         audioEffectUpdateJob?.cancel()
         audioEffectUpdateJob = scope.launch {
             delay(AUDIO_EFFECT_DEBOUNCE_MS)
+            withContext(Dispatchers.IO) { audioEffectStore.save(normalized) }
             sendAudioEffectSettings()
         }
     }
 
+    fun setSpectrumEnabled(enabled: Boolean) {
+        spectrumRequested = enabled
+        if (!enabled) {
+            stopSpectrumCapture()
+            return
+        }
+        if (
+            ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            stopSpectrumCapture(
+                error = "Permita a análise do áudio para visualizar o espectro em tempo real",
+            )
+            return
+        }
+        val audioSessionId = controller?.audioSessionId ?: 0
+        startSpectrumCapture(audioSessionId)
+    }
+
     fun release() {
+        spectrumRequested = false
+        queuePreparationJob?.cancel()
+        audioEffectStore.save(_audioEffects.value.settings)
+        stopSpectrumCapture()
         controller?.removeListener(listener)
         controller = null
         MediaController.releaseFuture(controllerFuture)
@@ -165,6 +212,8 @@ class PlaybackConnection(context: Context) {
     private fun updateState(player: Player) {
         val metadata = player.currentMediaItem?.mediaMetadata
         val duration = player.duration.takeUnless { it == C.TIME_UNSET || it < 0 } ?: 0L
+        val currentPosition = player.currentPosition.coerceAtLeast(0L)
+        _positionMs.value = currentPosition
         _state.value = PlaybackUiState(
             isConnected = true,
             isPlaying = player.isPlaying,
@@ -172,7 +221,9 @@ class PlaybackConnection(context: Context) {
             title = metadata?.title?.toString().orEmpty(),
             artist = metadata?.artist?.toString().orEmpty(),
             album = metadata?.albumTitle?.toString().orEmpty(),
-            positionMs = player.currentPosition.coerceAtLeast(0L),
+            // Mantido no snapshot para compatibilidade. O relógio frequente usa positionMs,
+            // evitando recompor toda a biblioteca duas vezes por segundo.
+            positionMs = currentPosition,
             durationMs = duration,
             queueIndex = player.currentMediaItemIndex,
             queueSize = player.mediaItemCount,
@@ -216,6 +267,30 @@ class PlaybackConnection(context: Context) {
             },
             ContextCompat.getMainExecutor(appContext),
         )
+    }
+
+    private fun startSpectrumCapture(audioSessionId: Int) {
+        stopSpectrumCapture()
+        if (audioSessionId <= 0) {
+            _spectrum.value = SpectrumFrame(
+                error = "Inicie uma faixa para ativar o analisador de espectro",
+            )
+            return
+        }
+        val capture = RealtimeSpectrumCapture { frame -> _spectrum.value = frame }
+        spectrumCapture = capture
+        capture.start(audioSessionId).onFailure { error ->
+            if (spectrumCapture === capture) spectrumCapture = null
+            _spectrum.value = SpectrumFrame(
+                error = error.localizedMessage ?: "O analisador de espectro não está disponível neste aparelho",
+            )
+        }
+    }
+
+    private fun stopSpectrumCapture(error: String? = null) {
+        spectrumCapture?.stop()
+        spectrumCapture = null
+        _spectrum.value = SpectrumFrame(error = error)
     }
 
     private companion object {

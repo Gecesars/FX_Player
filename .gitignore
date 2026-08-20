@@ -24,6 +24,7 @@ __pycache__/
 audiofiles/
 android_audiofiles/
 rejected/
+NOVOS/
 app/src/main/assets/library_inventory.json
 app/src/main/assets/editorial/music_context_catalog.json
 
@@ -36,6 +37,7 @@ playback-test-report.json
 full-playback-test-report.json
 
 # Local execution artifacts
+reports/
 *.log
 *.part
 fx_*.png

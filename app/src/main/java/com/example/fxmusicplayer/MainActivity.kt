@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.lifecycleScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,13 +47,18 @@ import com.example.fxmusicplayer.playback.PlaybackConnection
 import com.example.fxmusicplayer.ui.player.MusicPlayerApp
 import com.example.fxmusicplayer.ui.player.MusicViewModel
 import com.example.fxmusicplayer.ui.theme.FXMusicPlayerTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private var searchRequestToken by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AppShortcutManager.refreshPinnedShortcut(this)
+        lifecycleScope.launch(Dispatchers.IO) {
+            AppShortcutManager.refreshPinnedShortcut(this@MainActivity)
+        }
         if (intent?.action == AppShortcutManager.ACTION_OPEN_SEARCH) searchRequestToken++
         enableEdgeToEdge()
         setContent {
@@ -99,16 +105,28 @@ private fun PlayerPermissionGate(
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { }
-    var shortcutPinned by remember {
-        mutableStateOf(AppShortcutManager.isPinned(activity))
+    var hasSpectrumPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED,
+        )
     }
+    val spectrumPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted -> hasSpectrumPermission = granted }
+    var shortcutPinned by remember { mutableStateOf(false) }
+    var shortcutPinningSupported by remember { mutableStateOf(false) }
     var shortcutRequestPending by rememberSaveable { mutableStateOf(false) }
 
     DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                shortcutPinned = AppShortcutManager.isPinned(activity)
-                if (!shortcutPinned) shortcutRequestPending = false
+                activity.lifecycleScope.launch {
+                    shortcutPinned = withContext(Dispatchers.IO) {
+                        AppShortcutManager.isPinned(activity)
+                    }
+                    if (!shortcutPinned) shortcutRequestPending = false
+                }
             }
         }
         activity.lifecycle.addObserver(observer)
@@ -116,6 +134,9 @@ private fun PlayerPermissionGate(
     }
 
     LaunchedEffect(Unit) {
+        shortcutPinningSupported = withContext(Dispatchers.IO) {
+            AppShortcutManager.isPinningSupported(activity)
+        }
         if (!hasAudioPermission) audioPermissionLauncher.launch(audioPermission)
     }
     LaunchedEffect(hasAudioPermission) {
@@ -138,9 +159,13 @@ private fun PlayerPermissionGate(
             viewModel = viewModel,
             playbackConnection = playbackConnection,
             searchRequestToken = searchRequestToken,
-            shortcutPinningSupported = AppShortcutManager.isPinningSupported(activity),
+            shortcutPinningSupported = shortcutPinningSupported,
             shortcutPinned = shortcutPinned,
             shortcutRequestPending = shortcutRequestPending,
+            spectrumPermissionGranted = hasSpectrumPermission,
+            onRequestSpectrumPermission = {
+                spectrumPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            },
             onPinShortcut = {
                 shortcutRequestPending = AppShortcutManager.requestPinnedShortcut(activity)
             },

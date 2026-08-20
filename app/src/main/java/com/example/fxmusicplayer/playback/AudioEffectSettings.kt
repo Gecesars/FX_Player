@@ -2,6 +2,7 @@ package com.example.fxmusicplayer.playback
 
 import android.content.Context
 import android.os.Bundle
+import androidx.core.content.edit
 import kotlin.math.ln
 
 data class AudioEffectSettings(
@@ -141,13 +142,13 @@ internal class AudioEffectSettingsStore(context: Context) {
 
     fun save(settings: AudioEffectSettings) {
         val value = settings.normalized()
-        preferences.edit()
-            .putBoolean(KEY_ENABLED, value.enabled)
-            .putString(KEY_BANDS, value.bandLevelsDb.joinToString(","))
-            .putInt(KEY_BASS, value.bassStrength)
-            .putFloat(KEY_PREAMP, value.preampDb)
-            .putString(KEY_PRESET, value.preset)
-            .apply()
+        preferences.edit {
+            putBoolean(KEY_ENABLED, value.enabled)
+            putString(KEY_BANDS, value.bandLevelsDb.joinToString(","))
+            putInt(KEY_BASS, value.bassStrength)
+            putFloat(KEY_PREAMP, value.preampDb)
+            putString(KEY_PRESET, value.preset)
+        }
     }
 
     companion object {

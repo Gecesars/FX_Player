@@ -47,6 +47,7 @@ data class AudioTrack(
     val editorial: EditorialContext? = null,
     val sourceId: String = "",
     val sourceMd5: String = "",
+    val relativePath: String = "",
 ) {
     val editorialKey: String by lazy(LazyThreadSafetyMode.NONE) {
         TrackIdentity.key(
@@ -75,6 +76,18 @@ data class AudioTrack(
             putString(EditorialTrackDescriptor.EXTRA_CONTENT_URI, contentUri.toString())
             putLong(EditorialTrackDescriptor.EXTRA_DURATION_MS, durationMs)
             putLong(EditorialTrackDescriptor.EXTRA_SIZE_BYTES, sizeBytes)
+            IntelligenceTrackDescriptor(
+                trackKey = editorialKey,
+                title = title,
+                artist = artist,
+                album = album,
+                genre = genre,
+                year = year,
+                contentUri = contentUri.toString(),
+                durationMs = durationMs,
+                sizeBytes = sizeBytes,
+                sourceFingerprint = sourceMd5,
+            ).writeTo(this)
         }
         val metadata = MediaMetadata.Builder()
             .setTitle(title)

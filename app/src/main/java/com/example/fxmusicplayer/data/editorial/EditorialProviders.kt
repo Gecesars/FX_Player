@@ -170,6 +170,12 @@ class WikimediaProvider {
                 ?.optJSONArray("imageinfo")
                 ?.optJSONObject(0) ?: return@repeat
             val metadata = info.optJSONObject("extmetadata") ?: JSONObject()
+            val evidence = buildString {
+                append(info.cleanString("title"))
+                append(' ')
+                append(stripHtml(metadata.value("ImageDescription")))
+            }
+            if (!isCredibleArtistImage(artist, evidence)) return@repeat
             val license = metadata.value("LicenseShortName").ifBlank { metadata.value("UsageTerms") }
             if (!LicensePolicy.isAllowed(license)) return@repeat
             val download = info.cleanString("thumburl").ifBlank { info.cleanString("url") }
@@ -194,6 +200,16 @@ class WikimediaProvider {
         value,
         Html.FROM_HTML_MODE_LEGACY,
     ).toString().trim()
+}
+
+internal fun isCredibleArtistImage(artist: String, evidence: String): Boolean {
+    val expected = TrackIdentity.normalize(artist)
+        .split(' ')
+        .filter { token -> token.length >= 3 && token.any(Char::isLetter) }
+        .toSet()
+    if (expected.isEmpty()) return false
+    val observed = TrackIdentity.normalize(evidence).split(' ').toSet()
+    return expected.all(observed::contains)
 }
 
 object LicensePolicy {

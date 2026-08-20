@@ -1,0 +1,782 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "fbb78af2f3d9fac7180276a7e69d2039",
+    "entities": [
+      {
+        "tableName": "audio_analysis",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`trackKey` TEXT NOT NULL, `analysisVersion` INTEGER NOT NULL, `analyzedAt` INTEGER NOT NULL, `sourceFingerprint` TEXT NOT NULL, `sourceUri` TEXT NOT NULL, `title` TEXT NOT NULL, `artist` TEXT NOT NULL, `album` TEXT NOT NULL, `genre` TEXT NOT NULL, `year` INTEGER NOT NULL, `durationMs` INTEGER NOT NULL, `sizeBytes` INTEGER NOT NULL, `sampleRate` INTEGER NOT NULL, `channels` INTEGER NOT NULL, `bitrate` INTEGER NOT NULL, `integratedLufs` REAL, `loudnessRangeLu` REAL, `truePeakDbtp` REAL, `rmsDbfs` REAL, `crestFactorDb` REAL, `bpm` REAL, `bpmConfidence` REAL, `musicalKey` TEXT, `keyConfidence` REAL, `lowEnergy` REAL, `lowMidEnergy` REAL, `midEnergy` REAL, `highMidEnergy` REAL, `highEnergy` REAL, `spectralCentroid` REAL, `spectralRolloff` REAL, `spectralFlatness` REAL, `zeroCrossingRate` REAL, `introSilenceMs` INTEGER, `outroSilenceMs` INTEGER, `energyScore` REAL, `brightnessScore` REAL, `dynamicScore` REAL, `perceptualFingerprint` TEXT NOT NULL, `measurementMethod` TEXT NOT NULL, `status` TEXT NOT NULL, `progress` REAL NOT NULL, `lastError` TEXT NOT NULL, `lastAttemptAt` INTEGER NOT NULL, `similarityIndexedVersion` INTEGER NOT NULL, `orphaned` INTEGER NOT NULL, PRIMARY KEY(`trackKey`))",
+        "fields": [
+          {
+            "fieldPath": "trackKey",
+            "columnName": "trackKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "analysisVersion",
+            "columnName": "analysisVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "analyzedAt",
+            "columnName": "analyzedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceFingerprint",
+            "columnName": "sourceFingerprint",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceUri",
+            "columnName": "sourceUri",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "artist",
+            "columnName": "artist",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "album",
+            "columnName": "album",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "genre",
+            "columnName": "genre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "year",
+            "columnName": "year",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationMs",
+            "columnName": "durationMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sizeBytes",
+            "columnName": "sizeBytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sampleRate",
+            "columnName": "sampleRate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "channels",
+            "columnName": "channels",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bitrate",
+            "columnName": "bitrate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "integratedLufs",
+            "columnName": "integratedLufs",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "loudnessRangeLu",
+            "columnName": "loudnessRangeLu",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "truePeakDbtp",
+            "columnName": "truePeakDbtp",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "rmsDbfs",
+            "columnName": "rmsDbfs",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "crestFactorDb",
+            "columnName": "crestFactorDb",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bpm",
+            "columnName": "bpm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bpmConfidence",
+            "columnName": "bpmConfidence",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "musicalKey",
+            "columnName": "musicalKey",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "keyConfidence",
+            "columnName": "keyConfidence",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "lowEnergy",
+            "columnName": "lowEnergy",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "lowMidEnergy",
+            "columnName": "lowMidEnergy",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "midEnergy",
+            "columnName": "midEnergy",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "highMidEnergy",
+            "columnName": "highMidEnergy",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "highEnergy",
+            "columnName": "highEnergy",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "spectralCentroid",
+            "columnName": "spectralCentroid",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "spectralRolloff",
+            "columnName": "spectralRolloff",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "spectralFlatness",
+            "columnName": "spectralFlatness",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "zeroCrossingRate",
+            "columnName": "zeroCrossingRate",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "introSilenceMs",
+            "columnName": "introSilenceMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "outroSilenceMs",
+            "columnName": "outroSilenceMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "energyScore",
+            "columnName": "energyScore",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "brightnessScore",
+            "columnName": "brightnessScore",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "dynamicScore",
+            "columnName": "dynamicScore",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "perceptualFingerprint",
+            "columnName": "perceptualFingerprint",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "measurementMethod",
+            "columnName": "measurementMethod",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "progress",
+            "columnName": "progress",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastError",
+            "columnName": "lastError",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastAttemptAt",
+            "columnName": "lastAttemptAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "similarityIndexedVersion",
+            "columnName": "similarityIndexedVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orphaned",
+            "columnName": "orphaned",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "trackKey"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_audio_analysis_status",
+            "unique": false,
+            "columnNames": [
+              "status"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_audio_analysis_status` ON `${TABLE_NAME}` (`status`)"
+          },
+          {
+            "name": "index_audio_analysis_artist",
+            "unique": false,
+            "columnNames": [
+              "artist"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_audio_analysis_artist` ON `${TABLE_NAME}` (`artist`)"
+          },
+          {
+            "name": "index_audio_analysis_sourceFingerprint",
+            "unique": false,
+            "columnNames": [
+              "sourceFingerprint"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_audio_analysis_sourceFingerprint` ON `${TABLE_NAME}` (`sourceFingerprint`)"
+          },
+          {
+            "name": "index_audio_analysis_similarityIndexedVersion",
+            "unique": false,
+            "columnNames": [
+              "similarityIndexedVersion"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_audio_analysis_similarityIndexedVersion` ON `${TABLE_NAME}` (`similarityIndexedVersion`)"
+          }
+        ]
+      },
+      {
+        "tableName": "listening_events",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `trackKey` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `endedAt` INTEGER NOT NULL, `listenedMs` INTEGER NOT NULL, `durationMs` INTEGER NOT NULL, `completedRatio` REAL NOT NULL, `source` TEXT NOT NULL, `context` TEXT NOT NULL, `manuallySkipped` INTEGER NOT NULL, `favoriteStateAtPlay` INTEGER NOT NULL, `outputDeviceKey` TEXT NOT NULL, `qualified` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trackKey",
+            "columnName": "trackKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAt",
+            "columnName": "startedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endedAt",
+            "columnName": "endedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "listenedMs",
+            "columnName": "listenedMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationMs",
+            "columnName": "durationMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "completedRatio",
+            "columnName": "completedRatio",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "context",
+            "columnName": "context",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "manuallySkipped",
+            "columnName": "manuallySkipped",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "favoriteStateAtPlay",
+            "columnName": "favoriteStateAtPlay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "outputDeviceKey",
+            "columnName": "outputDeviceKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "qualified",
+            "columnName": "qualified",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_listening_events_trackKey",
+            "unique": false,
+            "columnNames": [
+              "trackKey"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_listening_events_trackKey` ON `${TABLE_NAME}` (`trackKey`)"
+          },
+          {
+            "name": "index_listening_events_startedAt",
+            "unique": false,
+            "columnNames": [
+              "startedAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_listening_events_startedAt` ON `${TABLE_NAME}` (`startedAt`)"
+          }
+        ]
+      },
+      {
+        "tableName": "track_preferences",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`trackKey` TEXT NOT NULL, `playCount` INTEGER NOT NULL, `skipCount` INTEGER NOT NULL, `completionRate` REAL NOT NULL, `lastPlayedAt` INTEGER NOT NULL, `firstPlayedAt` INTEGER NOT NULL, `favoriteScore` REAL NOT NULL, `learnedAffinity` REAL NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`trackKey`))",
+        "fields": [
+          {
+            "fieldPath": "trackKey",
+            "columnName": "trackKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "playCount",
+            "columnName": "playCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "skipCount",
+            "columnName": "skipCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "completionRate",
+            "columnName": "completionRate",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastPlayedAt",
+            "columnName": "lastPlayedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "firstPlayedAt",
+            "columnName": "firstPlayedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "favoriteScore",
+            "columnName": "favoriteScore",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "learnedAffinity",
+            "columnName": "learnedAffinity",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "trackKey"
+          ]
+        }
+      },
+      {
+        "tableName": "track_similarity",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`sourceTrackKey` TEXT NOT NULL, `targetTrackKey` TEXT NOT NULL, `score` REAL NOT NULL, `method` TEXT NOT NULL, `version` INTEGER NOT NULL, PRIMARY KEY(`sourceTrackKey`, `targetTrackKey`))",
+        "fields": [
+          {
+            "fieldPath": "sourceTrackKey",
+            "columnName": "sourceTrackKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetTrackKey",
+            "columnName": "targetTrackKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "score",
+            "columnName": "score",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "method",
+            "columnName": "method",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "version",
+            "columnName": "version",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "sourceTrackKey",
+            "targetTrackKey"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_track_similarity_sourceTrackKey",
+            "unique": false,
+            "columnNames": [
+              "sourceTrackKey"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_track_similarity_sourceTrackKey` ON `${TABLE_NAME}` (`sourceTrackKey`)"
+          },
+          {
+            "name": "index_track_similarity_score",
+            "unique": false,
+            "columnNames": [
+              "score"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_track_similarity_score` ON `${TABLE_NAME}` (`score`)"
+          }
+        ]
+      },
+      {
+        "tableName": "auto_eq_profiles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`trackKey` TEXT NOT NULL, `outputDeviceKey` TEXT NOT NULL, `correctionBands` TEXT NOT NULL, `strength` INTEGER NOT NULL, `confidence` REAL NOT NULL, `analyzerVersion` INTEGER NOT NULL, `enabled` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`trackKey`, `outputDeviceKey`))",
+        "fields": [
+          {
+            "fieldPath": "trackKey",
+            "columnName": "trackKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "outputDeviceKey",
+            "columnName": "outputDeviceKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "correctionBands",
+            "columnName": "correctionBands",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "strength",
+            "columnName": "strength",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confidence",
+            "columnName": "confidence",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "analyzerVersion",
+            "columnName": "analyzerVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "enabled",
+            "columnName": "enabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "trackKey",
+            "outputDeviceKey"
+          ]
+        }
+      },
+      {
+        "tableName": "smart_gain",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`trackKey` TEXT NOT NULL, `targetLufs` REAL NOT NULL, `calculatedGainDb` REAL NOT NULL, `truePeakHeadroomDb` REAL NOT NULL, `eqHeadroomDb` REAL NOT NULL, `finalSafeGainDb` REAL NOT NULL, `mode` TEXT NOT NULL, `calculationVersion` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`trackKey`, `mode`))",
+        "fields": [
+          {
+            "fieldPath": "trackKey",
+            "columnName": "trackKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetLufs",
+            "columnName": "targetLufs",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "calculatedGainDb",
+            "columnName": "calculatedGainDb",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "truePeakHeadroomDb",
+            "columnName": "truePeakHeadroomDb",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eqHeadroomDb",
+            "columnName": "eqHeadroomDb",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finalSafeGainDb",
+            "columnName": "finalSafeGainDb",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mode",
+            "columnName": "mode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "calculationVersion",
+            "columnName": "calculationVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "trackKey",
+            "mode"
+          ]
+        }
+      },
+      {
+        "tableName": "library_issues",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`issueId` TEXT NOT NULL, `trackKey` TEXT NOT NULL, `relatedTrackKey` TEXT, `type` TEXT NOT NULL, `severity` TEXT NOT NULL, `confidence` REAL NOT NULL, `message` TEXT NOT NULL, `recommendation` TEXT NOT NULL, `detectedAt` INTEGER NOT NULL, `resolvedAt` INTEGER, PRIMARY KEY(`issueId`))",
+        "fields": [
+          {
+            "fieldPath": "issueId",
+            "columnName": "issueId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trackKey",
+            "columnName": "trackKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "relatedTrackKey",
+            "columnName": "relatedTrackKey",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "severity",
+            "columnName": "severity",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confidence",
+            "columnName": "confidence",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "message",
+            "columnName": "message",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recommendation",
+            "columnName": "recommendation",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "detectedAt",
+            "columnName": "detectedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resolvedAt",
+            "columnName": "resolvedAt",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "issueId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_library_issues_trackKey",
+            "unique": false,
+            "columnNames": [
+              "trackKey"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_library_issues_trackKey` ON `${TABLE_NAME}` (`trackKey`)"
+          },
+          {
+            "name": "index_library_issues_type",
+            "unique": false,
+            "columnNames": [
+              "type"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_library_issues_type` ON `${TABLE_NAME}` (`type`)"
+          },
+          {
+            "name": "index_library_issues_severity",
+            "unique": false,
+            "columnNames": [
+              "severity"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_library_issues_severity` ON `${TABLE_NAME}` (`severity`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fbb78af2f3d9fac7180276a7e69d2039')"
+    ]
+  }
+}

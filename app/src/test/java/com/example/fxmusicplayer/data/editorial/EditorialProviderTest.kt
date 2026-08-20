@@ -22,4 +22,17 @@ class EditorialProviderTest {
         assertTrue(MusicBrainzProvider.similarity("Toda Forma de Poder", "Toda Forma de Poder") > 0.99)
         assertTrue(MusicBrainzProvider.similarity("Tempo Perdido", "Faroeste Caboclo") < 0.2)
     }
+
+    @Test
+    fun wikimediaArtistEvidenceMustContainEveryMeaningfulArtistToken() {
+        assertTrue(
+            isCredibleArtistImage(
+                "Green Day",
+                "File:Green Day signature card.jpg Card included with American Idiot",
+            ),
+        )
+        assertFalse(isCredibleArtistImage("01", "Europe in 1923"))
+        assertFalse(isCredibleArtistImage("Jota Quest", "Il Cittadino Italiano"))
+        assertFalse(isCredibleArtistImage("Eddy Grant", "Ramblin Eddy and his band"))
+    }
 }

@@ -50,7 +50,7 @@ class MusicRepository(context: Context) {
         resolver.query(
             collection,
             projection,
-            "${MediaStore.Audio.Media.DURATION} > 0",
+            null,
             null,
             "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC",
         )?.use { cursor ->
@@ -81,8 +81,11 @@ class MusicRepository(context: Context) {
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
                 val displayName = cursor.getString(displayNameColumn).orEmpty()
-                val inventoryTrack = inventory.find(displayName)
+                val sizeBytes = cursor.getLong(sizeColumn).coerceAtLeast(0L)
                 val rawPath = cursor.getString(pathColumn).orEmpty()
+                val inventoryTrack = inventory.find(displayName, sizeBytes, rawPath)
+                val mediaStoreDurationMs = cursor.getLong(durationColumn).coerceAtLeast(0L)
+                if (mediaStoreDurationMs <= 0L && inventoryTrack?.ready != true) continue
                 val folder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     rawPath.trimEnd('/').substringAfterLast('/').ifBlank { "Armazenamento" }
                 } else {
@@ -113,7 +116,8 @@ class MusicRepository(context: Context) {
                     } else {
                         inventoryTrack?.genre.orIfBlank("Sem gênero")
                     },
-                    durationMs = cursor.getLong(durationColumn).coerceAtLeast(0L),
+                    durationMs = mediaStoreDurationMs.takeIf { it > 0L }
+                        ?: inventoryTrack?.durationMs.orZeroLong(),
                     trackNumber = cursor.getInt(trackColumn)
                         .let { if (it > 1000) it % 1000 else it }
                         .takeIf { it > 0 } ?: inventoryTrack?.track.orZero(),
@@ -122,7 +126,7 @@ class MusicRepository(context: Context) {
                     mimeType = cursor.getString(mimeColumn).orEmpty(),
                     displayName = displayName,
                     folder = folder,
-                    sizeBytes = cursor.getLong(sizeColumn).coerceAtLeast(0L),
+                    sizeBytes = sizeBytes,
                     dateAddedSeconds = cursor.getLong(dateAddedColumn),
                     contentUri = ContentUris.withAppendedId(collection, id),
                     sourceCodec = inventoryTrack?.codec.orEmpty(),
@@ -132,6 +136,7 @@ class MusicRepository(context: Context) {
                     editorial = editorial.find(displayName),
                     sourceId = inventoryTrack?.sourceId.orEmpty(),
                     sourceMd5 = inventoryTrack?.sourceMd5.orEmpty(),
+                    relativePath = rawPath.replace('\\', '/').trim('/'),
                 )
             }
         }
@@ -145,4 +150,6 @@ class MusicRepository(context: Context) {
         this?.takeUnless(String::isBlank) ?: fallback
 
     private fun Int?.orZero(): Int = this ?: 0
+
+    private fun Long?.orZeroLong(): Long = this ?: 0L
 }

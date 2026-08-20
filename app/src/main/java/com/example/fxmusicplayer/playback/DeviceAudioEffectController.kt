@@ -13,6 +13,11 @@ internal object AudioEffectCommands {
     val APPLY = SessionCommand(ACTION_APPLY, Bundle.EMPTY)
 }
 
+internal data class AudioEffectAdjustment(
+    val autoEqBandsDb: List<Float> = List(AudioEffectSettings.BAND_COUNT) { 0f },
+    val smartGainDb: Double = 0.0,
+)
+
 internal class DeviceAudioEffectController(context: Context) {
     private val store = AudioEffectSettingsStore(context)
     private var settings = store.load()
@@ -20,6 +25,8 @@ internal class DeviceAudioEffectController(context: Context) {
     private var equalizer: Equalizer? = null
     private var bassBoost: BassBoost? = null
     private var loudnessEnhancer: LoudnessEnhancer? = null
+    private var intelligenceAdjustment = AudioEffectAdjustment()
+    private var lastSupport = AudioEffectSupport()
 
     fun onAudioSessionIdChanged(sessionId: Int): AudioEffectSupport {
         if (sessionId == AUDIO_SESSION_UNSET) {
@@ -27,6 +34,7 @@ internal class DeviceAudioEffectController(context: Context) {
             releaseEffects()
             return AudioEffectSupport()
         }
+        if (audioSessionId == sessionId && equalizer != null) return lastSupport
         if (audioSessionId != sessionId || equalizer == null) {
             audioSessionId = sessionId
             createEffects()
@@ -35,7 +43,9 @@ internal class DeviceAudioEffectController(context: Context) {
     }
 
     fun updateSettings(value: AudioEffectSettings): AudioEffectSupport {
-        settings = value.normalized()
+        val normalized = value.normalized()
+        if (normalized == settings) return lastSupport
+        settings = normalized
         store.save(settings)
         return if (audioSessionId == AUDIO_SESSION_UNSET) {
             AudioEffectSupport()
@@ -44,6 +54,20 @@ internal class DeviceAudioEffectController(context: Context) {
             applyToEffects()
         }
     }
+
+    fun updateIntelligenceAdjustment(value: AudioEffectAdjustment): AudioEffectSupport {
+        val normalized = value.copy(
+            autoEqBandsDb = List(AudioEffectSettings.BAND_COUNT) { index ->
+                value.autoEqBandsDb.getOrElse(index) { 0f }.coerceIn(-4f, 4f)
+            },
+            smartGainDb = value.smartGainDb.coerceIn(-12.0, 12.0),
+        )
+        if (normalized == intelligenceAdjustment) return lastSupport
+        intelligenceAdjustment = normalized
+        return if (audioSessionId == AUDIO_SESSION_UNSET) AudioEffectSupport() else applyToEffects()
+    }
+
+    fun userSettings(): AudioEffectSettings = settings
 
     fun release() {
         releaseEffects()
@@ -63,18 +87,22 @@ internal class DeviceAudioEffectController(context: Context) {
         equalizer?.let { effect ->
             runCatching {
                 val range = effect.bandLevelRange
+                val composedBands = List(AudioEffectSettings.BAND_COUNT) { index ->
+                    (if (settings.enabled) settings.bandLevelsDb.getOrElse(index) { 0f } else 0f) +
+                        intelligenceAdjustment.autoEqBandsDb.getOrElse(index) { 0f }
+                }
                 repeat(effect.numberOfBands.toInt()) { index ->
                     val band = index.toShort()
                     val frequencyHz = effect.getCenterFreq(band) / 1_000
                     val requestedMillibels = (
-                        AudioCurve.interpolateDb(frequencyHz, settings.bandLevelsDb) * 100f
+                        AudioCurve.interpolateDb(frequencyHz, composedBands) * 100f
                         ).roundToInt()
                     effect.setBandLevel(
                         band,
                         requestedMillibels.coerceIn(range[0].toInt(), range[1].toInt()).toShort(),
                     )
                 }
-                effect.enabled = settings.enabled
+                effect.enabled = settings.enabled || intelligenceAdjustment.autoEqBandsDb.any { it != 0f }
             }.onFailure { errors += "Equalizador: ${it.localizedMessage.orEmpty()}" }
         }
         bassBoost?.let { effect ->
@@ -85,8 +113,10 @@ internal class DeviceAudioEffectController(context: Context) {
         }
         loudnessEnhancer?.let { effect ->
             runCatching {
-                effect.setTargetGain((settings.preampDb * 100f).roundToInt())
-                effect.enabled = settings.enabled && settings.preampDb > 0f
+                val positiveGainDb = settings.preampDb +
+                    intelligenceAdjustment.smartGainDb.coerceAtLeast(0.0).toFloat()
+                effect.setTargetGain((positiveGainDb * 100f).roundToInt())
+                effect.enabled = positiveGainDb > 0f
             }.onFailure { errors += "Pré-amplificação: ${it.localizedMessage.orEmpty()}" }
         }
         if (equalizer == null) errors += "Equalizador não oferecido pelo dispositivo"
@@ -97,7 +127,7 @@ internal class DeviceAudioEffectController(context: Context) {
             loudnessEnhancerAvailable = loudnessEnhancer != null,
             hardwareBandCount = equalizer?.numberOfBands?.toInt() ?: 0,
             error = errors.joinToString("; "),
-        )
+        ).also { lastSupport = it }
     }
 
     private fun releaseEffects() {
@@ -110,6 +140,7 @@ internal class DeviceAudioEffectController(context: Context) {
         equalizer = null
         bassBoost = null
         loudnessEnhancer = null
+        lastSupport = AudioEffectSupport()
     }
 
     companion object {
